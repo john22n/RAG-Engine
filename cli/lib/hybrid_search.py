@@ -82,14 +82,14 @@ class HybridSearch:
             entry["keyword"] = score
             entry["title"] = title
             entry["description"] = description
-            entry["rrf"] = rrf_score(idx + 1)
+            entry["rrf"] = rrf_score(idx + 1, k)
 
         for idx, doc in enumerate(semantic_results):
             title = doc['title']
             description = doc['document']
             entry = ranked_docs.setdefault(doc['id'], {"keyword": 0.0, "semantic": 0.0, "rrf": 0.0, "title": title, "description": description})
             entry["semantic"] = max(entry['semantic'], doc['score'])
-            entry["rrf"] = entry['rrf'] + rrf_score(idx + 1)
+            entry["rrf"] = entry['rrf'] + rrf_score(idx + 1, k)
 
         sorted_scores = sorted(
                 ranked_docs.items(),

@@ -102,7 +102,7 @@ class SemanticSearch:
         sorted_scores = sorted(cosine_similarities, key=lambda x: x[0], reverse=True)
 
         top_list: list[SemanticSearchResult] = []
-        for score, doc in cosine_similarities[:limit]:
+        for score, doc in sorted_scores[:limit]:
             res: SemanticSearchResult = {'score':score, 'title':doc['title'], 'description':doc['description']}
             top_list.append(res)
 
@@ -139,8 +139,9 @@ class ChunkedSemanticSearch(SemanticSearch):
         self.chunk_embeddings = self.model.encode(all_chunks, show_progress_bar=True)
         np.save(CHUNK_EMBEDDINGS_PATH, self.chunk_embeddings)
 
+        self.chunk_metadata = {"chunks": chunk_metadata, "total_chunks": len(all_chunks)}
         with open(CHUNK_METADATA_PATH, "w") as f:
-            json.dump({"chunks": chunk_metadata, "total_chunks": len(all_chunks)}, f, indent=2)
+            json.dump(self.chunk_metadata, f, indent=2)
 
         return self.chunk_embeddings
 
@@ -314,7 +315,5 @@ def search_chunks(text:str, limit: int) -> None:
     for i, res in enumerate(results, start=1):
         print(f"\n{i}. {res['title']} (score: {res['score']:.4f})")
         print(f"    {res['document']}...")
-
-
 
 

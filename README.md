@@ -101,14 +101,29 @@ For labeled evaluation, supply `data/golden_dataset.json` in this shape:
 Then run `uv run cli/evaluation_cli.py --limit 2`. Relevant documents are matched
 by **title**, not numeric ID. Model downloads and a prepared corpus are required.
 
-## Current limits and next work
+## Tests and CI
 
-There is no automated regression suite or CI workflow. The code includes
-unfinished paths: plain semantic search computes a sorted list but returns from
-the unsorted list, and the RRF implementation does not forward its `k` argument
-to its scoring helper. Treat advanced retrieval results as experimental until
-these behaviors have regression coverage. Next work is ranking/caching tests,
-then a reproducible labeled evaluation and CI—not an unsupported accuracy claim.
+```bash
+uv sync --locked --python 3.13
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 uv run --no-sync python -m unittest discover -s tests -v
+```
 
-No license is currently included. Dataset and model licensing must be considered
-separately from any future source-code license.
+The [regression suite](tests/test_search.py) exercises real index files, semantic
+ranking before truncation, fresh/cached chunk searches, weighted fusion, RRF's
+`k` setting, and labeled evaluation metrics. Only the external embedding model
+is replaced with deterministic vectors; retrieval and scoring run normally.
+Temporary synthetic data keeps tests independent of the omitted movie dataset.
+
+[GitHub Actions](.github/workflows/ci.yml) runs these tests on pushes and pull
+requests using Python 3.13 and the committed dependency lock. Installing those
+dependencies requires network access; the tests need no model weights, API keys,
+or paid generation calls. The suite verifies algorithm behavior, not the quality
+of a real embedding model or generated answers. Model-backed evaluation,
+reranking/generation paths, and cache invalidation after corpus changes still
+need broader coverage.
+
+## License
+
+Source code is available under the [MIT License](LICENSE). Third-party
+dependencies, model weights, and datasets retain their own licenses; the MIT
+license does not grant rights to data or models you supply.

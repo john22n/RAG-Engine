@@ -2,6 +2,7 @@ import argparse
 
 from lib.prompts.spell import spell_prompt
 from lib.hybrid_search import normalize, search, rrf_search_command
+from lib.search_utils import RRF_K
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Hybrid Search CLI")
@@ -17,7 +18,7 @@ def main() -> None:
 
     rrf_search_parser = subparsers.add_parser("rrf-search", help="return searches using reciprocal rank fusion algo")
     rrf_search_parser.add_argument("query", type=str, help="search query to be searched")
-    rrf_search_parser.add_argument("-k", type=int, help="optinal k param for rrf algo")
+    rrf_search_parser.add_argument("-k", type=int, default=RRF_K, help="RRF smoothing constant (default: 60)")
     rrf_search_parser.add_argument("--limit", type=int, default=5, help="limit results")
     rrf_search_parser.add_argument("--enhance", type=str, choices=['spell', 'rewrite', 'expand'], help="Query enhancement method")
     rrf_search_parser.add_argument("--rerank-method", type=str, choices=['individual', 'batch', 'cross_encoder'], help="reranking method to use")
