@@ -20,12 +20,23 @@ improvement in retrieval accuracy.
 | Evaluation | [evaluation.py](cli/lib/evaluation.py) | Precision@k, recall@k, and F1 against supplied relevance labels |
 | Images | [multimodal_search.py](cli/lib/multimodal_search.py) | CLIP-based image-to-movie retrieval |
 
-## Decisions and tradeoffs
+## Retrieval design and tradeoffs
 
-**Keep lexical and semantic retrieval separate.** BM25 exposes term-based
-matching; embeddings expose similarity beyond exact words. Hybrid search makes
-both signals available for comparison. Weighted fusion uses normalized scores,
-while reciprocal rank fusion combines positions rather than raw score scales.
+**Why keep two rankings?** For the query `space`, the [test corpus](tests/test_search.py)
+puts `Space Space Space` first by keyword and `Star Rescue` first by semantic
+similarity. Keeping the lists separate makes it possible to inspect which
+retriever moved a result up or down.
+
+The [hybrid search implementation](cli/lib/hybrid_search.py) offers two ways
+to combine them:
+
+- **Weighted fusion** normalizes each list before combining scores. Set `alpha`
+  to 1 for keyword scores alone or 0 for semantic scores alone. This preserves
+  score gaps within each list, but a single extreme score can change the scale.
+- **Reciprocal rank fusion** adds `1 / (k + rank)` for each list containing a
+  movie. A movie ranked first and third gets the same score as one ranked third
+  and first. This avoids comparing unrelated score scales, at the cost of
+  ignoring how far ahead the winner was.
 
 **Cache locally.** Indexes use pickle and embeddings use NumPy files under
 `cache/`. This avoids repeated work without requiring a vector database, but
